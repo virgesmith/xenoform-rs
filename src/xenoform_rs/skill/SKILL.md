@@ -188,13 +188,20 @@ its reference stripped (you get `Bound<'py, T>` back, since you can't return a b
       """
   ```
   Callable *return* types work with the default mapping.
-- **Only the mutable-array mapping (`npt.NDArray`) is actually mutable by default.** For `dict`,
-  `list`, `set`, or `bytearray`, override to the corresponding pyo3 type (e.g. `PyList`) to
-  mutate in place. For a safe writable numpy array, take `&Bound<'py, PyArray1<f64>>` and call
-  `.try_readwrite()?`: it raises on a read-only array (e.g. from pandas copy-on-write), whereas a
-  `PyReadwriteArray1` argument panics.
+- **Modifying arguments in place.** `dict`, `list` and `set` are copied by default: override to the
+  corresponding pyo3 type (e.g. `&Bound<'py, PyList>`). `bytearray` needs no override (use the
+  `unsafe` `as_bytes_mut`). `npt.NDArray` is a read-only view by default: for a safe writable
+  array, take `&Bound<'py, PyArray1<f64>>` and call `.try_readwrite()?`, which raises on a
+  read-only array (e.g. from pandas copy-on-write), whereas a `PyReadwriteArray1` argument panics.
+  Avoid the `unsafe` `as_array_mut` on the array itself: it writes to read-only arrays silently.
+- **`py=False` doesn't release the GIL**, it only omits the `py` argument, so a long call blocks
+  other Python threads. To release it, use `py=True` and wrap work that touches no Python objects
+  in `py.detach(|| ...)`. Rayon's own threads don't need the GIL either way.
+- **ty flags every `@rust` function's body** (`invalid-implicit-return-in-function-with-stub-body`,
+  alias `empty-body`). Add `# ty: ignore[empty-body]`, or set the rule to `"ignore"` for those
+  files with `[[tool.ty.overrides]]` in `pyproject.toml`.
 - **Rust code must be threadsafe under a free-threaded interpreter.** There, extension modules
-  are built without the GIL by default; set `XENOFORM_RS_DISABLE_FT` to opt out.
+  are built without the GIL by default; set `XENOFORM_RS_DISABLE_FT` to a non-empty value to opt out.
 - **`datetime` must be timezone-aware by default.** It maps to `jiff::Zoned`, which accepts
   `timezone.utc`, fixed offsets and `zoneinfo.ZoneInfo` (and `pd.Timestamp`, a `datetime`
   subclass), keeping IANA names and DST rules. A naive datetime raises `TypeError`. For naive
@@ -237,7 +244,7 @@ its reference stripped (you get `Bound<'py, T>` back, since you can't return a b
 | `XENOFORM_RS_PYO3_VERSION` | Override the pyo3 version (default and only supported: 0.30). `NUMPY_CRATE` follows it at the minor version. |
 | `XENOFORM_RS_EXTMODULE_ROOT` | Move compiled modules out of the default `ext/` subdirectory. Avoid path characters (space, hyphen) invalid in a Python module name. |
 | `XENOFORM_RS_VERBOSE` | Any value (including empty) turns on INFO-level logging of compile/check/import steps with timings, on xenoform-rs's own logger only — never touches `logging.basicConfig`/root logging. |
-| `XENOFORM_RS_DISABLE_FT` | Disable building free-threaded (GIL-free) extension modules under a free-threaded interpreter. |
+| `XENOFORM_RS_DISABLE_FT` | Any non-empty value disables building free-threaded (GIL-free) extension modules under a free-threaded interpreter. |
 | `XENOFORM_RS_BUILD_TIMEOUT` | Build timeout in seconds (positive, default 300). Raise it for heavy dependency trees. A timeout raises `CompilationError`. |
 
 ## Notebooks

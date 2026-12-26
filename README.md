@@ -124,7 +124,7 @@ from xenoform_rs import NUMPY_CRATE, rust
     imports=["numpy::PyReadonlyArrayDyn"],  # import the type we need
 )
 def array_nelems(a: npt.NDArray[np.int64]) -> Annotated[int, "usize"]:
-    # npt.NDArray[np.int64] maps by default to numpy::PyReadOnlyArrayDyn<i64>
+    # npt.NDArray[np.int64] maps by default to numpy::PyReadonlyArrayDyn<i64>
     # the return type is a rust usize which gets converted to a python int
     """
     Ok(a.as_array().shape().iter().product())
@@ -288,6 +288,7 @@ than exploiting symmetry, but the embarrassingly parallel scaling more than pays
         "numpy::{PyArray1, PyArray2, PyArrayMethods, PyReadonlyArray2}",
         "rayon::prelude::*",
     ],
+    profile={"strip": "symbols"},
 )
 def calc_dist_matrix_rust(
     points: Annotated[npt.NDArray[np.float64], "PyReadonlyArray2<f64>"],
@@ -459,13 +460,14 @@ script wired into the example or CI.
 free-threaded build to be the enabler here. Free-threading only helps when the GIL is what stops threads running
 in parallel, and for this workload it never was:
 
-- The rust runs the entire loop in compiled code with the GIL released (`py=False`, no python objects touched), so
-  its parallelism was never GIL-limited.
+- The rust loop touches no python objects, so rayon's worker threads never need the GIL and its parallelism was never
+  GIL-limited. (The calling thread does hold the GIL throughout, blocking any other python threads. See
+  [The GIL](#the-gil).)
 - numpy releases the GIL *inside* each large array operation (`standard_normal`, `cumsum`, `exp`, `mean`), holding
   it only for the negligible glue between them - so its thread pool already gets real parallelism on a plain
   GIL-enabled interpreter. You can watch all cores light up on 3.13.
 
-So the GIL was already out of the way on both sides, and removing it entirely (`3.14t`) leaves nothing to gain.
+So the GIL wasn't limiting the parallelism on either side, and removing it entirely (`3.14t`) leaves nothing to gain.
 Free-threading *would* matter for a **pure-python** threaded loop, which cannot release the GIL - but the moment
 the baseline is numpy rather than pure python, that advantage evaporates.
 
@@ -599,16 +601,31 @@ Python | rust
 
 Thus, `dict[str, list[float]]` becomes - by default - `HashMap<String, Vec<f64>>`.
 
-The only type mapped to something mutable is `npt.NDArray` (`PyReadonlyArrayDyn` elements *are* mutable). For `dict`,
-`list`, `set` or `bytearray` override to the corresponding pyo3 type, e.g. `PyList` (see
-[test_inplace.py](src/test/test_inplace.py)).
+To modify an argument in place:
+
+- `dict`, `list` and `set` are copied by default, so override to the corresponding pyo3 type, e.g.
+`Annotated[list[int], "&Bound<'py, PyList>"]`.
+- `bytearray` needs no override: the default mapping refers to the original object, whose contents can be modified with
+the `unsafe` method `as_bytes_mut`. See [test_inplace.py](src/test/test_inplace.py) for this and the types above.
+- `npt.NDArray` maps to a read-only view by default. Override to `&Bound<'py, PyArray1<f64>>` (or similar) and use
+`try_readwrite`, which raises a `TypeError` if the array is read-only, e.g. from pandas copy-on-write. Avoid the
+`unsafe` method `as_array_mut` on the array itself, which writes to read-only arrays without any error.
+
+```py
+@rust(py=False, dependencies=[NUMPY_CRATE], imports=["numpy::{PyArray1, PyArrayMethods}"])
+def double(a: Annotated[npt.NDArray[np.float64], "&Bound<'py, PyArray1<f64>>"]) -> None:
+    """
+    let mut a = a.try_readwrite()?;
+    a.as_array_mut().mapv_inplace(|x| x * 2.0);
+    Ok(())
+    """
+```
 
 The defaults can be overridden if necessary using the `Annotated` type, e.g.:
 
 ```py
 @rust(py=False)
-def fibonacci(n: Annotated[int, "u64"]) -> Annotated[int, "u64"]
-    ...
+def fibonacci(n: Annotated[int, "u64"]) -> Annotated[int, "u64"]: ...
 ```
 
 Note:
@@ -752,8 +769,23 @@ won't interfere with a host application's own logging setup.
 
 ### Free-threaded Interpreter
 
-By default, if the interpreter is free-threaded, extension modules will be built without the GIL. This requires the extension code to be threadsafe. If xenoform detects an environment variable `XENOFORM_RS_DISABLE_FT`, free-threading is
-disabled.
+By default, if the interpreter is free-threaded, extension modules will be built without the GIL. This requires the extension code to be threadsafe. To disable free-threading, set the environment variable `XENOFORM_RS_DISABLE_FT` to any non-empty value.
+
+### The GIL
+
+On a GIL-enabled interpreter, a compiled function holds the GIL while it runs, so other python threads are blocked until
+it returns. `py=False` doesn't change this, it only omits the `py` argument. To let other threads run during a long
+computation that doesn't touch python objects, use the default `py=True` and wrap the computation in `py.detach`:
+
+```py
+@rust()
+def sum_of_squares(v: list[float]) -> float:
+    """
+    Ok(py.detach(|| v.iter().map(|x| x * x).sum()))
+    """
+```
+
+Threads started by rust, e.g. by rayon, don't need the GIL unless they use python objects.
 
 ### Build Timeout
 
@@ -773,6 +805,22 @@ In a Jupyter notebook:
   adding functions, whether they're in a cell or in a `.py` file the notebook imports (`%autoreload` doesn't help).
   A Python process can't unload a compiled module. After a restart, only modules whose source has changed are
   recompiled.
+
+## Type checkers
+
+The body of a `@rust` function is only a docstring, so a type checker sees a function that returns `None`, whatever its
+return annotation. [ty](https://docs.astral.sh/ty/) reports this as
+`invalid-implicit-return-in-function-with-stub-body` (formerly `empty-body`, which still works in ignore comments).
+Either add `# ty: ignore[empty-body]` to each function or, if there are many, turn the rule off in `pyproject.toml` for
+the files that contain them:
+
+```toml
+[[tool.ty.overrides]]
+include = ["src/my_package/fast.py"]
+
+[tool.ty.overrides.rules]
+invalid-implicit-return-in-function-with-stub-body = "ignore"
+```
 
 ## Troubleshooting
 

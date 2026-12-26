@@ -16,7 +16,7 @@ def test_signature_translation1() -> None:
     assert translate_function_signature(f, py=False) == ("(_i: i32) -> PyResult<()>", ["_i"])
     assert translate_function_signature(f, py=True) == ("(py: Python<'py>, _i: i32) -> PyResult<()>", ["_i"])
 
-    def f2(a: float, b: str, c: bool) -> int:  # ty: ignore[empty-body]
+    def f2(a: float, b: str, c: bool) -> int:
         pass
 
     assert translate_function_signature(f2, py=True) == (
@@ -24,7 +24,7 @@ def test_signature_translation1() -> None:
         ["a", "b", "c"],
     )
 
-    def f3(a: float, b: Annotated[str, "&str"], c: bool) -> int:  # ty: ignore[empty-body]
+    def f3(a: float, b: Annotated[str, "&str"], c: bool) -> int:
         pass
 
     assert translate_function_signature(f3, py=True) == (
@@ -32,7 +32,7 @@ def test_signature_translation1() -> None:
         ["a", "b", "c"],
     )
 
-    def f4(*args: Any) -> bool:  # ty: ignore[empty-body]
+    def f4(*args: Any) -> bool:
         pass
 
     assert translate_function_signature(f4, py=True) == (
@@ -40,7 +40,7 @@ def test_signature_translation1() -> None:
         ["*args"],
     )
 
-    def f5(a: float, *, b: Annotated[str, "&str"], c: bool, **kwargs: Any) -> int:  # ty: ignore[empty-body]
+    def f5(a: float, *, b: Annotated[str, "&str"], c: bool, **kwargs: Any) -> int:
         pass
 
     assert translate_function_signature(f5, py=True) == (
@@ -87,7 +87,7 @@ def test_signature_translation2() -> None:
         ["a", "*", "c=true"],
     )
 
-    def f10(a: tuple[int, tuple[int, float]], *, value: Callable[[int, float], bool]) -> bool:  # ty:ignore[empty-body]
+    def f10(a: tuple[int, tuple[int, float]], *, value: Callable[[int, float], bool]) -> bool:
         ""
 
     assert translate_function_signature(f10, py=True) == (
@@ -116,7 +116,7 @@ def test_signature_translation2() -> None:
 
 def test_signature_translation_tuples() -> None:
     # tuple as return type
-    def f(x: int) -> tuple[int, float]:  # ty: ignore[empty-body]
+    def f(x: int) -> tuple[int, float]:
         ""
 
     assert translate_function_signature(f, py=False) == ("(x: i32) -> PyResult<(i32, f64)>", ["x"])
@@ -131,7 +131,7 @@ def test_signature_translation_tuples() -> None:
     )
 
     # optional tuple and tuple inside optional container
-    def f3(a: tuple[int, int] | None, b: list[tuple[int, str]] | None) -> tuple[bool, bool]:  # ty: ignore[empty-body]
+    def f3(a: tuple[int, int] | None, b: list[tuple[int, str]] | None) -> tuple[bool, bool]:
         ""
 
     assert translate_function_signature(f3, py=False) == (
@@ -140,7 +140,7 @@ def test_signature_translation_tuples() -> None:
     )
 
     # single-element tuples require a trailing comma in rust
-    def f4(t: tuple[int]) -> tuple[str]:  # ty: ignore[empty-body]
+    def f4(t: tuple[int]) -> tuple[str]:
         ""
 
     assert translate_function_signature(f4, py=False) == ("(t: (i32,)) -> PyResult<(String,)>", ["t"])
@@ -172,7 +172,7 @@ def test_signature_translation_defaults() -> None:
 
 
 @rust(py=False)
-def max(i: int, j: int) -> int:  # ty: ignore[empty-body]
+def max(i: int, j: int) -> int:
     # comments can be added before...
     "if i > j { Ok(i) } else { Ok(j) }"
     # ...and after the docstr
@@ -183,7 +183,7 @@ def test_basic() -> None:
 
 
 @rust(py=False)
-def passref(b: bytes) -> int:  # ty: ignore[empty-body]
+def passref(b: bytes) -> int:
     """
     Ok(b.len() as i32)
     """
@@ -195,7 +195,7 @@ def test_ref() -> None:
 
 
 @rust(py=False, imports=["pyo3::exceptions::PyRuntimeError"])
-def throws() -> bool:  # ty: ignore[empty-body]
+def throws() -> bool:
     """
     Err(PyRuntimeError::new_err("oops"))
     """
@@ -212,7 +212,7 @@ def test_unknown_type() -> None:
         class X: ...
 
         @rust()
-        def unknown(x: X) -> bool:  # ty: ignore[empty-body]
+        def unknown(x: X) -> bool:
             "false"
 
 

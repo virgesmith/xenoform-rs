@@ -15,7 +15,7 @@ class ClassB(Base):
         self.x = 2
 
     @rust(py=False)
-    def method(pyself: Self) -> int:  # ty: ignore[empty-body]  # noqa: N805
+    def method(pyself: Self) -> int:  # noqa: N805
         """
         // extract instance variable
         pyself.getattr("x")?.extract::<i32>()
@@ -23,14 +23,14 @@ class ClassB(Base):
 
     @staticmethod
     @rust(py=False)
-    def static_method(i: int) -> int:  # ty: ignore[empty-body]
+    def static_method(i: int) -> int:
         """
         Ok(i + 1000)
         """
 
     @classmethod
     @rust(py=False, imports=["pyo3::types::PyType"])
-    def class_method(cls: type) -> str:  # ty: ignore[empty-body]
+    def class_method(cls: type) -> str:
         """
         // extract X from cls arg
         cls.getattr("X")?.extract::<String>()
@@ -49,7 +49,7 @@ class ClassC(ClassB):
         """
 
     @rust(py=False)
-    def method(pyself: Self) -> int:  # ty: ignore[empty-body]  # noqa: N805
+    def method(pyself: Self) -> int:  # noqa: N805
         """
         // check can override and access superclass attribute
         Ok(-pyself.getattr("x")?.extract::<i32>()?)
@@ -57,7 +57,7 @@ class ClassC(ClassB):
 
     @classmethod
     @rust(py=False)
-    def class_method(cls: type) -> str:  # ty: ignore[empty-body]
+    def class_method(cls: type) -> str:
         """
         // extract X from cls arg
         cls.getattr("X")?.extract::<String>()
@@ -104,5 +104,5 @@ def test_class_method() -> None:
 def test_static_method() -> None:
     b = ClassB()
     with pytest.raises(AttributeError):
-        ClassA.static_method(6)  # ty: ignore[unresolved-attribute]
+        ClassA.static_method(6)  # ty: ignore[missing-attribute]
     assert ClassB.static_method(6) == b.static_method(6) == 1006

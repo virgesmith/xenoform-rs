@@ -75,7 +75,7 @@ def price_asian_option_rayon(
     n_steps: Annotated[int, "usize"],
     n_paths: Annotated[int, "usize"],
     seed: Annotated[int, "u64"],
-) -> float:  # ty: ignore[empty-body]
+) -> float:
     """
     let dt = t / n_steps as f64;
     let drift = (r - 0.5 * sigma * sigma) * dt;

@@ -6,7 +6,7 @@ from xenoform_rs import rust
 
 
 @rust(py=False)
-def f_rust(n: int, /, x: float, y: float = 2.7, *, b: bool = False) -> str:  # ty: ignore[empty-body]
+def f_rust(n: int, /, x: float, y: float = 2.7, *, b: bool = False) -> str:
     # arg optional positional keyword
     #   n    N         Y         N
     #   x    N         Y         Y
@@ -33,7 +33,7 @@ def test_pos_kwargs() -> None:
 
 
 @rust(py=False)
-def greet(name: str = "world", punctuation: str | None = None) -> str:  # ty: ignore[empty-body]
+def greet(name: str = "world", punctuation: str | None = None) -> str:
     """
     Ok(format!("hello {}{}", name, punctuation.unwrap_or_default()))
     """
@@ -47,7 +47,7 @@ def test_default_strings() -> None:
 
 
 @rust(py=False)
-def offset(x: int, dx: int | None = 10) -> int:  # ty: ignore[empty-body]
+def offset(x: int, dx: int | None = 10) -> int:
     """
     Ok(x + dx.unwrap_or(0))
     """
@@ -60,7 +60,7 @@ def test_default_optional() -> None:
 
 
 @rust(py=False)
-def varargs(*args: Any) -> Annotated[int, "usize"]:  # ty: ignore[empty-body]
+def varargs(*args: Any) -> Annotated[int, "usize"]:
     """
     Ok(args.len())
     """
@@ -75,7 +75,7 @@ def test_varargs() -> None:
 
 
 @rust(py=False, imports=["pyo3::types::{PyDict, PyTuple, PyTupleMethods, PyDictMethods}"])
-def varkwargs(**args: Any) -> Annotated[int, "usize"]:  # ty: ignore[empty-body]
+def varkwargs(**args: Any) -> Annotated[int, "usize"]:
     """
     Ok(match args {
         Some(dict) => dict.len(),
@@ -93,7 +93,7 @@ def test_varkwargs() -> None:
 
 
 @rust(py=False)
-def varposkwargs(n: int, *args: Any, m: int, **kwargs: Any) -> int:  # ty: ignore[empty-body]
+def varposkwargs(n: int, *args: Any, m: int, **kwargs: Any) -> int:
     """
     let kwargs_len = match kwargs {
         Some(dict) => dict.len() as i32,

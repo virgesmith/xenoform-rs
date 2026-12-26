@@ -47,7 +47,7 @@ def get_function_scope(func: Callable[..., Any]) -> tuple[str, ...]:
     """
     return tuple(
         s
-        for s in func.__qualname__.split(".")[:-1]  # ty:ignore[unresolved-attribute]
+        for s in func.__qualname__.split(".")[:-1]  # ty:ignore[missing-attribute]
         if s != "<locals>"
     )
 

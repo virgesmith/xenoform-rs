@@ -32,7 +32,7 @@ def levenshtein_distances_py(query: str, wordlist: list[str]) -> list[int]:
 
 
 @rust(py=False, profile={"strip": "symbols"})
-def levenshtein_distances_rust(query: Annotated[str, "&str"], wordlist: list[str]) -> list[int]:  # ty: ignore[empty-body]
+def levenshtein_distances_rust(query: Annotated[str, "&str"], wordlist: list[str]) -> list[int]:
     """
     let qb = query.as_bytes();
     Ok(wordlist

@@ -22,6 +22,59 @@ Entry template:
 
 ---
 
+## 2026-12-26 — Version 0.2.1; pre-commit runs the project's own tools (#45)
+
+**Why** — pre-commit pinned its own versions of uv, ruff and ty, which had to be kept in step with `uv.lock` by hand.
+
+**What**
+- The hooks are now local and run the tools through `uv run`, so their versions come from `uv.lock`.
+- The `ty` hook uses `uv run --extra examples`, which installs `pandas` if it's missing.
+- Relocked with newer dependencies. ty has renamed two rules, so the ignore comments are updated to match.
+- Version 0.2.1.
+
+**Design decisions**
+- *The `ty` hook installs the extra itself.* Without `pandas`, ty reports unresolved imports, and ignore comments that
+  are needed look unused, so they're easily removed by mistake and CI then fails.
+
+**Follow-ups** — the `ty` hook checks only `src`, so errors in `examples/` are first seen in CI, which checks everything.
+
+## 2026-12-26 — Turn off ty's stub-body rule for tests and examples (#45)
+
+**Why** — a `@rust` function's body is only a docstring, so ty's `invalid-implicit-return-in-function-with-stub-body`
+(formerly `empty-body`) fires on nearly every one. It took 89 ignore directives, all of which had to change when ty
+renamed the rule.
+
+**What** — a `[[tool.ty.overrides]]` entry in `pyproject.toml` ignores the rule in `src/test/` and `examples/`. The
+directives are removed.
+
+**Design decisions**
+- *Scoped to tests and examples, not the whole project.* The library itself has no `@rust` functions, so there the
+  rule only catches real mistakes. It stays on in `src/xenoform_rs/`.
+- *README and SKILL.md keep their directives.* Users don't have this repo's config, so the snippets must work without
+  it. `empty-body` remains a valid alias.
+
+**Follow-ups** — none.
+
+## 2026-12-26 — Correct README and SKILL.md (#45)
+
+**Why** — a check of the docs against the code found statements that were wrong, and a snippet that didn't parse.
+
+**What**
+- `py=False` was said to release the GIL. It doesn't: another Python thread was blocked for the whole of a one-second
+  call. The README has a new section on the GIL and `py.detach`, and SKILL.md a gotcha.
+- In-place modification: `bytearray` needs no override, and `npt.NDArray` is read-only unless `unsafe` is used, which
+  writes even to read-only arrays. Both docs now recommend `try_readwrite` for numpy.
+- `XENOFORM_RS_DISABLE_FT` needs a non-empty value.
+- New note on turning off ty's stub-body rule, for users with many `@rust` functions.
+- Fixed the `fibonacci` snippet's syntax, a misspelt type, and a `profile` missing from the distance matrix snippet.
+
+**Design decisions**
+- *Documented `py.detach`, rather than releasing the GIL automatically for `py=False`.* The function can still use
+  Python objects through its arguments (e.g. `&Bound`), which needs the GIL, so only the author knows when it's safe.
+
+**Follow-ups** — the README's loop timings need rerunning: the first row predates the example's warmup call, so it
+includes the first-call cost.
+
 ## 2026-10-26 — Link to external static and shared libraries (#43)
 
 **Why** — xenoform can link to prebuilt libraries (`extra_link_args`, see its `test_external_static.py` and

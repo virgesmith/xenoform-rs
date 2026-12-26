@@ -9,13 +9,13 @@ from xenoform_rs.compile import _brief, _parse_cargo_messages, _select
 
 def test_compile_error_reports_rustc_diagnostics() -> None:
     @rust(py=False)
-    def add_str(i: int) -> int:  # ty: ignore[empty-body]
+    def add_str(i: int) -> int:
         """
         Ok(i + "one")
         """
 
     @rust(py=False)
-    def wrong_return(i: int) -> int:  # ty: ignore[empty-body]
+    def wrong_return(i: int) -> int:
         """
         Ok(i as i64)
         """

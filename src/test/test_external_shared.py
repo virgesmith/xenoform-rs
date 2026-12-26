@@ -19,7 +19,7 @@ if platform.system() != "Linux":
     link_libs=["dylib=shared"],
     link_args=[f"-Wl,-rpath,{Path('src/test').resolve()}"],
 )
-def lucas(n: Annotated[int, "u64"]) -> Annotated[int, "u64"]:  # ty: ignore[empty-body]
+def lucas(n: Annotated[int, "u64"]) -> Annotated[int, "u64"]:
     """
     unsafe extern "C" {
         fn lucas(n: u64) -> u64;

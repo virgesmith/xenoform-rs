@@ -271,7 +271,7 @@ def _check_annotations[**P, R](func: Callable[P, R]) -> None:
         missing_annotations.append("(return)")
 
     if missing_annotations:
-        raise AnnotationError(f"Function {func.__name__} has missing annotations: {', '.join(missing_annotations)}")  # ty:ignore[unresolved-attribute]
+        raise AnnotationError(f"Function {func.__name__} has missing annotations: {', '.join(missing_annotations)}")  # ty:ignore[missing-attribute]
 
 
 def _validate_signature[**P, R](func: Callable[P, R], py: bool) -> tuple[str, list[str]]:
@@ -522,7 +522,7 @@ def rust[**P, R](
 
         function_body = sig + " {" + (func.__doc__ or "") + "}"
 
-        logger.info(f"registering {module_name}_ext.{module_name}.{func.__name__} (in {extmodule_root})")  # ty:ignore[unresolved-attribute]
+        logger.info(f"registering {module_name}_ext.{module_name}.{func.__name__} (in {extmodule_root})")  # ty:ignore[missing-attribute]
 
         arg_defs = ", ".join(args)
 
@@ -532,7 +532,7 @@ def rust[**P, R](
 
         # ...as well as adding the help to the ext module
         function_spec = FunctionSpec(
-            name=func.__name__,  # ty:ignore[unresolved-attribute]
+            name=func.__name__,  # ty:ignore[missing-attribute]
             py=py,
             body=function_body,
             arg_annotations=arg_defs,

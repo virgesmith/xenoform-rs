@@ -15,7 +15,7 @@ def always_rebuild(monkeypatch: pytest.MonkeyPatch) -> None:
 
 def test_rustc_warnings_are_issued_as_rust_warnings() -> None:
     @rust(py=False, module_name="warning_mod")
-    def plus_one(x: int) -> int:  # ty: ignore[empty-body]
+    def plus_one(x: int) -> int:
         """
         let unused = 42;
         Ok(x + 1)
@@ -39,7 +39,7 @@ def test_rustc_warnings_are_issued_as_rust_warnings() -> None:
 
 def test_clean_build_issues_no_rust_warning() -> None:
     @rust(py=False, module_name="no_warning_mod")
-    def plus_two(x: int) -> int:  # ty: ignore[empty-body]
+    def plus_two(x: int) -> int:
         """Ok(x + 2)"""
 
     with warnings.catch_warnings():
@@ -49,7 +49,7 @@ def test_clean_build_issues_no_rust_warning() -> None:
 
 def test_rust_warnings_can_be_treated_as_errors() -> None:
     @rust(py=False, module_name="warning_error_mod")
-    def plus_three(x: int) -> int:  # ty: ignore[empty-body]
+    def plus_three(x: int) -> int:
         """
         let mut y = x;
         Ok(y + 3)

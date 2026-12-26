@@ -4,14 +4,14 @@ from xenoform_rs import RustConfigError, rust
 
 
 @rust(py=False, module_name="test_module1")
-def odd(i: int) -> bool:  # ty:ignore[empty-body]
+def odd(i: int) -> bool:
     """
     Ok(i % 2 != 0)
     """
 
 
 @rust(py=False, module_name="test_module2")
-def even(i: int) -> bool:  # ty:ignore[empty-body]
+def even(i: int) -> bool:
     """
     Ok(i % 2 == 0)
     """
