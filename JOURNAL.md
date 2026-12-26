@@ -22,6 +22,30 @@ Entry template:
 
 ---
 
+## 2026-12-26 — Publish to PyPI with attestations (#44)
+
+**Why** — releases had no provenance on PyPI, so nobody could check that a wheel was built from this repo by its
+workflow. `uv publish` uploads attestations that already exist, but doesn't generate them.
+
+**What**
+- `publish.yml` uses `pypa/gh-action-pypi-publish` instead of `uv publish`. With trusted publishing it signs and
+  uploads an attestation for each file by default.
+- The workflow is split into a `build` job and a `publish` job, with the wheel passed between them as an artifact.
+- Dropped `uv sync --all-groups`: `uv build` builds in its own isolated environment, so it did nothing for the wheel.
+
+**Design decisions**
+- *Two jobs, not a one-line swap.* Swapping only the last step would also give attestations, but `id-token: write`
+  would still be available while build dependencies run, so a compromised one could publish as this project. pypa
+  strongly recommends the split. Now only `publish` has the permission, and it runs no build code.
+- *Pinned to an exact version, not `release/v1`.* `release/v1` is a branch, so it moves. An exact tag matches how
+  setup-uv is pinned. A commit SHA is stricter, since tags can be moved, but no other action here uses one.
+- *The workflow filename and `pypi` environment are unchanged.* PyPI's trusted publisher is matched on them, so it
+  needs no reconfiguring.
+
+**Follow-ups**
+- Trusted publishing can't be tested in PR CI. The first real test is the next `v*` tag: check that PyPI shows
+  provenance for the wheel.
+
 ## 2026-10-26 — Link to external static and shared libraries (#43)
 
 **Why** — xenoform can link to prebuilt libraries (`extra_link_args`, see its `test_external_static.py` and
