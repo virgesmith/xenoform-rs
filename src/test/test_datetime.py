@@ -26,7 +26,7 @@ def _td(hours: float = 0) -> pd.Timedelta:
 
 
 @rust(py=False, dependencies=[JIFF])
-def shift(t: datetime, dt: timedelta) -> datetime:  # ty: ignore[empty-body]
+def shift(t: datetime, dt: timedelta) -> datetime:
     """
     Ok(t.checked_add(dt)?)
     """
@@ -36,35 +36,35 @@ def shift(t: datetime, dt: timedelta) -> datetime:  # ty: ignore[empty-body]
 @rust(py=False, dependencies=[JIFF])
 def shift_naive(
     t: Annotated[datetime, "jiff::civil::DateTime"], dt: timedelta
-) -> Annotated[datetime, "jiff::civil::DateTime"]:  # ty: ignore[empty-body]
+) -> Annotated[datetime, "jiff::civil::DateTime"]:
     """
     Ok(t.checked_add(dt)?)
     """
 
 
 @rust(py=False, dependencies=[JIFF])
-def next_day(d: date) -> date:  # ty: ignore[empty-body]
+def next_day(d: date) -> date:
     """
     Ok(d.tomorrow()?)
     """
 
 
 @rust(py=False, dependencies=[JIFF])
-def add_minutes(t: time, m: int) -> time:  # ty: ignore[empty-body]
+def add_minutes(t: time, m: int) -> time:
     """
     Ok(t.wrapping_add(jiff::SignedDuration::from_mins(m.into())))
     """
 
 
 @rust(py=False, dependencies=[JIFF])
-def in_zone(t: datetime, tz: tzinfo) -> datetime:  # ty: ignore[empty-body]
+def in_zone(t: datetime, tz: tzinfo) -> datetime:
     """
     Ok(t.with_time_zone(tz))
     """
 
 
 @rust(py=False, dependencies=[JIFF])
-def zone_of(t: datetime) -> tzinfo:  # ty: ignore[empty-body]
+def zone_of(t: datetime) -> tzinfo:
     """
     Ok(t.time_zone().clone())
     """
@@ -78,7 +78,7 @@ def zone_name(t: datetime) -> str | None:
 
 
 @rust(py=False, dependencies=[JIFF])
-def hours_since_start(t: list[datetime]) -> list[float]:  # ty: ignore[empty-body]
+def hours_since_start(t: list[datetime]) -> list[float]:
     """
     let Some(start) = t.first() else {
         return Ok(Vec::new());
@@ -88,7 +88,7 @@ def hours_since_start(t: list[datetime]) -> list[float]:  # ty: ignore[empty-bod
 
 
 @rust(py=False, dependencies=[JIFF])
-def count_missing(t: list[datetime | None]) -> int:  # ty: ignore[empty-body]
+def count_missing(t: list[datetime | None]) -> int:
     """
     Ok(t.iter().filter(|ti| ti.is_none()).count() as i32)
     """
@@ -101,7 +101,7 @@ def count_missing(t: list[datetime | None]) -> int:  # ty: ignore[empty-body]
 )
 def count_nat(
     t: Annotated[npt.NDArray[np.datetime64], "PyReadonlyArray1<'py, Datetime<Microseconds>>"],
-) -> int:  # ty: ignore[empty-body]
+) -> int:
     """
     // numpy stores NaT as i64::MIN
     Ok(t.as_array().iter().filter(|&&ti| i64::from(ti) == i64::MIN).count() as i32)
@@ -109,7 +109,7 @@ def count_nat(
 
 
 @rust(py=False, dependencies=[JIFF])
-def scale(dt: timedelta, k: int) -> timedelta:  # ty: ignore[empty-body]
+def scale(dt: timedelta, k: int) -> timedelta:
     """
     Ok(dt * k)
     """

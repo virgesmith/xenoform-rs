@@ -64,7 +64,7 @@ def test_rebuild_when_outdated(monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setattr(compile_mod, "_read_checksum", lambda *_args: "0" * 64)
 
     @rust(py=False, module_name="outdated_mod", modules=["src/test/fibonacci.rs"])
-    def plus_one(x: int) -> int:  # ty: ignore[empty-body]
+    def plus_one(x: int) -> int:
         """Ok(x + 1)"""
 
     assert plus_one(1) == 2

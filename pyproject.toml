@@ -1,6 +1,6 @@
 [project]
 name = "xenoform-rs"
-version = "0.2.0"
+version = "0.2.1"
 description = "Inlined rust functions"
 readme = "README.md"
 authors = [
@@ -59,3 +59,10 @@ ignore = ["E501"]
 
 [tool.ruff.lint.per-file-ignores]
 "src/test/*.py" = ["D103"]
+
+# The body of a `@rust` function is a docstring of rust code, so ty sees a stub that returns None
+[[tool.ty.overrides]]
+include = ["src/test/", "examples/"]
+
+[tool.ty.overrides.rules]
+invalid-implicit-return-in-function-with-stub-body = "ignore"

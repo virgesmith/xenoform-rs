@@ -17,7 +17,7 @@ def test_translate_compound_types() -> None:
 
 
 @rust(py=False)
-def tuple_type(x: tuple[int, tuple[float, bool]]) -> str:  # ty:ignore[empty-body]
+def tuple_type(x: tuple[int, tuple[float, bool]]) -> str:
     """
     Ok(format!("x=({}, ({}, {}))", x.0, x.1.0, x.1.1))
     """
@@ -35,7 +35,7 @@ def test_tuple_type() -> None:
 
 
 @rust(py=False)
-def optional_type(x: int | None) -> int:  # ty: ignore[empty-body]
+def optional_type(x: int | None) -> int:
     """
     Ok(x.unwrap_or(42))
     """
@@ -47,7 +47,7 @@ def test_optional_type() -> None:
 
 
 @rust(py=False)
-def overridden_compound_type(x: Annotated[int | float, "f64"]) -> float:  # ty: ignore[empty-body]
+def overridden_compound_type(x: Annotated[int | float, "f64"]) -> float:
     """
     Ok(x)
     """

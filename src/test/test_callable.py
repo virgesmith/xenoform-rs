@@ -7,7 +7,7 @@ from xenoform_rs import rust
 
 
 @rust(imports=["pyo3::types::{PyCFunction, PyDict, PyTuple}", "pyo3::exceptions::PyTypeError"])
-def round_sign() -> Callable[[float, bool], int]:  # ty: ignore[empty-body]
+def round_sign() -> Callable[[float, bool], int]:
     """
     // c.f. C++: return [](double x, bool s) -> int { return int(s ? -x : x); };
 
@@ -31,7 +31,7 @@ def round_sign_py(x: float, s: bool) -> int:
 
 
 @rust()
-def modulo(n: int) -> Callable[[int], int]:  # ty: ignore[empty-body]
+def modulo(n: int) -> Callable[[int], int]:
     """
     // c.f. C++: return [n](int i) { return i % n; };
 
@@ -55,7 +55,7 @@ def modulo_py(n: int) -> Callable[[int], int]:
 
 
 @rust(py=False)
-def use_modulo(f: Annotated[Callable[[int], int], "&Bound<'py, PyAny>"], i: int) -> int:  # ty: ignore[empty-body]
+def use_modulo(f: Annotated[Callable[[int], int], "&Bound<'py, PyAny>"], i: int) -> int:
     """
     f.call1((i,))?.extract::<i32>()
     """
@@ -66,7 +66,7 @@ def rust_py(f: Callable[[int], int], i: int) -> int:
 
 
 @rust()
-def use_round_sign(f: Annotated[Callable[[float, bool], int], "&Bound<'py, PyAny>"], x: float) -> int:  # ty: ignore[empty-body]
+def use_round_sign(f: Annotated[Callable[[float, bool], int], "&Bound<'py, PyAny>"], x: float) -> int:
     """
     let args = (x, true).into_pyobject(py)?;
     f.call(args, None)?.extract::<i32>()

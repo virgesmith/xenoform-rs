@@ -167,7 +167,7 @@ def test_overridden_annotated_types() -> None:
 
 
 @rust(py=False)
-def fibonacci(n: Annotated[int, "u64"]) -> Annotated[int, "u64"]:  # ty: ignore[empty-body]
+def fibonacci(n: Annotated[int, "u64"]) -> Annotated[int, "u64"]:
     """
     fn fib_impl(n: u64) -> u64 {
         match n {

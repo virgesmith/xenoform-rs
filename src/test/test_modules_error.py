@@ -9,7 +9,7 @@ def test_fibonacci():
     with pytest.raises(FileNotFoundError):
 
         @rust(py=False, modules=["src/test/fibonacci.rs", "src/test/missing.rs"])
-        def fibonacci(n: Annotated[int, "u64"]) -> Annotated[int, "u64"]:  # ty:ignore[empty-body]
+        def fibonacci(n: Annotated[int, "u64"]) -> Annotated[int, "u64"]:
             """
             Ok(fibonacci::fib(n))
             """

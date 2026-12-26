@@ -21,7 +21,7 @@ OFFSET: Annotated[int, "u8"] = 7
 
 
 @rust(py=False, constants=["MAGIC_NUMBER", "SCALE"])
-def add_magic(n: int) -> float:  # ty: ignore[empty-body]
+def add_magic(n: int) -> float:
     """
     Ok(((n + MAGIC_NUMBER) as f64) * SCALE)
     """
@@ -29,7 +29,7 @@ def add_magic(n: int) -> float:  # ty: ignore[empty-body]
 
 # MAGIC_NUMBER is declared again (identically) and GREETING is only declared here, but all are module-level
 @rust(py=False, constants=["MAGIC_NUMBER", "GREETING", "ENABLED"])
-def describe() -> str:  # ty: ignore[empty-body]
+def describe() -> str:
     """
     Ok(format!("{GREETING} {MAGIC_NUMBER} {ENABLED} {SCALE}"))
     """
@@ -37,7 +37,7 @@ def describe() -> str:  # ty: ignore[empty-body]
 
 # BIG is imported: found by name all the same, and typed by the entry, since its annotation stays in other_module
 @rust(py=False, constants=["BIG: u64", "OFFSET:u8"])
-def overridden() -> Annotated[tuple[int, int], "(u64, u8)"]:  # ty: ignore[empty-body]
+def overridden() -> Annotated[tuple[int, int], "(u64, u8)"]:
     """
     Ok((u64::MAX - BIG, OFFSET.wrapping_add(250)))
     """
@@ -49,7 +49,7 @@ class Holder:
     # found in the class body, where the decorator is applied
     @staticmethod
     @rust(py=False, constants=["STEP: u8"])
-    def step() -> int:  # ty: ignore[empty-body]
+    def step() -> int:
         """
         Ok(STEP as i32 * 2)
         """
@@ -75,7 +75,7 @@ def test_local_constant_shadows_global() -> None:
     MAGIC_NUMBER = -1  # noqa: N806
 
     @rust(py=False, module_name="test_constants_local", constants=["MAGIC_NUMBER"])
-    def local_magic() -> int:  # ty: ignore[empty-body]
+    def local_magic() -> int:
         "Ok(MAGIC_NUMBER)"
 
     assert local_magic() == MAGIC_NUMBER
@@ -181,13 +181,13 @@ def test_conflicting_constants_fail_to_compile() -> None:
     K = 1  # noqa: N806
 
     @rust(py=False, module_name="test_constants_conflict", constants=["K"])
-    def f() -> int:  # ty: ignore[empty-body]
+    def f() -> int:
         "Ok(K)"
 
     K = 2  # noqa: F841, N806 -- only read by the decorator, from the frame
 
     @rust(py=False, module_name="test_constants_conflict", constants=["K"])
-    def g() -> int:  # ty: ignore[empty-body]
+    def g() -> int:
         "Ok(K)"
 
     with pytest.raises(CompilationError, match="E0428"):

@@ -7,21 +7,37 @@ on:
       - v*
 
 jobs:
-  deploy:
+  build:
+    name: Build wheel
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v7
+      - name: Install uv
+        uses: astral-sh/setup-uv@v10.3.0
+      - name: Build wheel
+        run: uv build --wheel
+      - uses: actions/upload-artifact@v7
+        with:
+          name: dist
+          path: dist/*.whl
+          if-no-files-found: error
+
+  # Separate from `build` so that build dependencies never run with `id-token: write`, which allows publishing.
+  publish:
     name: Publish to PyPI
+    needs: build
     runs-on: ubuntu-latest
     environment:
       name: pypi
     permissions:
       id-token: write
-      contents: read
     steps:
-      - uses: actions/checkout@v7
-      - name: Install prerequisites
-        uses: astral-sh/setup-uv@v10.3.0
-      - name: Install project
-        run: uv sync --all-groups
-      - name: Build wheel
-        run: uv build --wheel
+      - uses: actions/download-artifact@v8
+        with:
+          name: dist
+          path: dist/
+      # Generates and uploads attestations by default with trusted publishing
       - name: Publish package to PyPI
-        run: uv publish
+        uses: pypa/gh-action-pypi-publish@v1.14.3

@@ -9,7 +9,7 @@ from xenoform_rs import NUMPY_CRATE, rust
 
 
 @rust(py=False, imports=["pyo3::types::PySlice"])
-def parse_slice(length: int, s: slice) -> list[int]:  # ty: ignore[empty-body]
+def parse_slice(length: int, s: slice) -> list[int]:
     """
     let idx = s.indices(length as isize)?;
 
@@ -34,7 +34,7 @@ def parse_slice(length: int, s: slice) -> list[int]:  # ty: ignore[empty-body]
 def slice_shape(
     a: Annotated[npt.NDArray[np.float64], "Bound<'py, PyArrayDyn<f64>>"],
     *indices: Annotated[int | slice | EllipsisType, "&Bound<'py, PyAny>"],
-) -> list[int]:  # ty: ignore[empty-body]
+) -> list[int]:
     """
     // `indices` arrives as a PyTuple containing the variadic arguments
     let sliced = a.get_item(indices)?;
@@ -51,7 +51,7 @@ def slice_shape(
 @rust(py=False, imports=["pyo3::exceptions::PyTypeError"])
 def explicit_ellipsis(
     a: Annotated[int | slice | EllipsisType, "&Bound<'py, PyAny>"],
-) -> str:  # ty:ignore[empty-body]
+) -> str:
     """
     // Ok(a.get_type().name()?)
     let pytype = a.get_type().name()?.extract::<String>()?;

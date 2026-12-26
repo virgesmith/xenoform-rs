@@ -4,7 +4,7 @@ from xenoform_rs import rust
 
 
 @rust(py=False)
-def vector_sum(v: list[int]) -> int:  # ty: ignore[empty-body]
+def vector_sum(v: list[int]) -> int:
     """
     Ok(v.iter().sum())
     """
@@ -16,7 +16,7 @@ def test_vector() -> None:
 
 
 @rust(py=False, imports=["std::collections::HashSet"])
-def set_sum(s: set[int]) -> int:  # ty: ignore[empty-body]
+def set_sum(s: set[int]) -> int:
     """
     Ok(s.iter().sum())
     """
@@ -27,7 +27,7 @@ def test_set() -> None:
 
 
 @rust(py=False, imports=["std::collections::HashMap"])
-def dict_sum(d: dict[int, int]) -> int:  # ty: ignore[empty-body]
+def dict_sum(d: dict[int, int]) -> int:
     """
     Ok(d.values().sum())
     """
@@ -38,7 +38,7 @@ def test_dict() -> None:
 
 
 @rust(py=False)
-def tuple_sum(t4: tuple[int, int, int, int]) -> int:  # ty: ignore[empty-body]
+def tuple_sum(t4: tuple[int, int, int, int]) -> int:
     """
     Ok(t4.0 + t4.1 + t4.2 + t4.3)
     """
@@ -49,7 +49,7 @@ def test_tuple() -> None:
 
 
 @rust(py=False)
-def tuple_pairwise_sum(v: list[tuple[int, int]]) -> tuple[int, int]:  # ty: ignore[empty-body]
+def tuple_pairwise_sum(v: list[tuple[int, int]]) -> tuple[int, int]:
     """
     Ok(v.iter().fold((0, 0), |acc, t| (acc.0 + t.0, acc.1 + t.1)))
     """
@@ -61,7 +61,7 @@ def test_tuple_nested_and_returned() -> None:
 
 
 @rust(py=False)
-def frozenset_length(s: frozenset[int]) -> int:  # ty: ignore[empty-body]
+def frozenset_length(s: frozenset[int]) -> int:
     """
     Ok(s.len() as i32)
     """
@@ -73,7 +73,7 @@ def test_frozenset() -> None:
 
 
 @rust(py=False, imports=["std::collections::HashMap"])
-def return_dict() -> dict[str, int]:  # ty: ignore[empty-body]
+def return_dict() -> dict[str, int]:
     """
     let mut result = HashMap::<String, i32>::new();
     result.insert("x".to_string(), 42);

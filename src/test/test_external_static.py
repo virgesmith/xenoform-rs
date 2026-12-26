@@ -12,7 +12,7 @@ if platform.system() != "Linux":
 
 # test can link to local (static) library
 @rust(py=False, link_search=["src/test"], link_libs=["static=static"])
-def fibonacci(n: Annotated[int, "u64"]) -> Annotated[int, "u64"]:  # ty: ignore[empty-body]
+def fibonacci(n: Annotated[int, "u64"]) -> Annotated[int, "u64"]:
     """
     unsafe extern "C" {
         fn fibonacci(n: u64) -> u64;

@@ -27,7 +27,7 @@ def calc_dist_matrix_py(p: npt.NDArray[np.float64]) -> npt.NDArray[np.float64]:
 )
 def calc_dist_matrix_rust(
     points: Annotated[npt.NDArray[np.float64], "PyReadonlyArray2<f64>"],
-) -> Annotated[npt.NDArray[np.float64], "Bound<'py, PyArray2<f64>>"]:  # ty: ignore[empty-body]
+) -> Annotated[npt.NDArray[np.float64], "Bound<'py, PyArray2<f64>>"]:
     """
     let points = points.as_array();
     let shape = points.shape();

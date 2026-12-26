@@ -54,7 +54,7 @@ def test_numpy_byval() -> None:
 
 
 @rust(py=False)
-def specify_int_bits(a: npt.NDArray[np.int32]) -> np.int64:  # ty: ignore[empty-body]
+def specify_int_bits(a: npt.NDArray[np.int32]) -> np.int64:
     """
     Ok(a.as_array().ndim() as i64)
     """
@@ -69,7 +69,7 @@ def test_int_bits() -> None:
 @rust(imports=["numpy::IntoPyArray"])
 def daxpy(
     a: float, x: npt.NDArray[np.float64], y: npt.NDArray[np.float64]
-) -> Annotated[npt.NDArray[np.float64], "Bound<'py, PyArrayDyn<f64>>"]:  # ty: ignore[empty-body]
+) -> Annotated[npt.NDArray[np.float64], "Bound<'py, PyArrayDyn<f64>>"]:
     """
     let x = x.as_array();
     let y = y.as_array();

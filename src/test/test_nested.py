@@ -7,7 +7,7 @@ from xenoform_rs.utils import get_function_scope, get_lib_path, load_rust_module
 
 def outer(x: float) -> float:
     @rust(py=False)
-    def inner(x: float, i: int) -> float:  # ty: ignore[empty-body]
+    def inner(x: float, i: int) -> float:
         """
         Ok(x * i as f64)
         """

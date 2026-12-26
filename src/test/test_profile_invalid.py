@@ -7,7 +7,7 @@ def test_profile_invalid() -> None:
     with pytest.raises(CompilationError, match="opt-level") as excinfo:
 
         @rust(py=False, profile={"opt-level": "4"})
-        def f(i: int) -> bool:  # ty: ignore[empty-body]
+        def f(i: int) -> bool:
             "return i % 2;"
 
         f(3)
