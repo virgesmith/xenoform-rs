@@ -220,7 +220,7 @@ pyproject.toml
 ## Branch and Release Policy
 
 - **`main` is branch-protected.** Direct pushes are blocked. All changes must go through a pull request.
-- **Releases are triggered by a `v*` tag** (e.g. `v0.1.3`). Pushing such a tag runs [publish.yml](.github/workflows/publish.yml), which builds a wheel and publishes to PyPI via trusted publishing (OIDC — no API token needed). Do not push a `v*` tag unless the release is fully ready and the version in [pyproject.toml](pyproject.toml) matches the tag.
+- **Releases are triggered by a `v*` tag** (e.g. `v0.1.3`). Pushing such a tag runs [publish.yml](.github/workflows/publish.yml), which builds a wheel in one job, then publishes it to PyPI with signed attestations from another, via trusted publishing (OIDC — no API token needed). Only the publish job has `id-token: write`; keep build steps out of it. Do not push a `v*` tag unless the release is fully ready and the version in [pyproject.toml](pyproject.toml) matches the tag.
 - Version bumps go in `pyproject.toml` (`version = "x.y.z"`).
 
 ## Workflow
