@@ -98,6 +98,43 @@ workflow. `uv publish` uploads attestations that already exist, but doesn't gene
 - Trusted publishing can't be tested in PR CI. The first real test is the next `v*` tag: check that PyPI shows
   provenance for the wheel.
 
+## 2026-10-29 — Rejected: a compile progress bar and optional numpy; #13 closed
+
+**Why** — Two ideas were considered and rejected without writing code: a tqdm progress bar for cargo builds (#26,
+"Background compilation with progress") and making numpy an optional runtime dependency (#13). This records why, so a
+later design review doesn't go over them again.
+
+**What** — No code change. #26's progress item is struck out. #13's numpy item is marked won't-do, and #13 is closed.
+The items it still had open are not being pursued: the `int → i64` default, a cache-warming build command, a debug
+profile option, a CHANGELOG, reading `extmodule_root` through `get_config()` at each use, and the jiff leftovers
+(document the `jiff::Timestamp` override, report the fold bug to pyo3). Any of them can come back as its own issue.
+
+**Design decisions**
+- *No compile progress bar.* Since the shared target dir (2026-10-18), only a cold build compiles the dependencies
+  (pyo3, numpy, jiff). A rebuild compiles one crate, so in normal use a bar would go from 0 to 1 and vanish. The cost is
+  high for that:
+  - `subprocess.run` would become `Popen` with a reader thread per pipe. Otherwise a full pipe buffer deadlocks the
+    build, and Windows can't `select` on pipes.
+  - The timeout would have to be hand-rolled.
+  - The total would have to be parsed from cargo's human-readable `N/M` progress line (forced on for a pipe with
+    `CARGO_TERM_PROGRESS_WHEN=always`), which isn't a stable interface.
+  - tqdm would need a new optional extra.
+
+  The other ways to get a total are no better. `cargo metadata` counts packages, not build units: build scripts and
+  proc-macros are separate units, and platform-specific deps are listed but not built. `--unit-graph` needs nightly.
+  Passing cargo's own progress line through to stderr needs no dependency, but costs the same streaming work for the
+  same small benefit.
+- *numpy stays a hard dependency.* It's one wheel, and users of this library almost always have it already. The
+  expensive part, the Rust `numpy` crate, is already opt-in through `rust_dependency(NUMPY_CRATE)`. Making the Python
+  package optional would mean guarded imports and a type map that depends on what's installed, in
+  `extension_types.py`, the critical path. The tests would also have to run both with and without numpy.
+
+**Follow-ups** — If someone asks for an install without numpy, check `sys.modules.get("numpy")` instead of importing
+it. That needs no guarded import, as a numpy type can only appear in a signature, or a numpy scalar as a constant, once
+the user has imported numpy. Background compilation, without the progress display, is still an open idea in #26.
+
+---
+
 ## 2026-10-26 — Link to external static and shared libraries (#43)
 
 **Why** — xenoform can link to prebuilt libraries (`extra_link_args`, see its `test_external_static.py` and
